@@ -1,16 +1,132 @@
-# React + Vite
+\# Frontend – Smart Greenhouse
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-Currently, two official plugins are available:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+\## 1. Présentation
 
-## React Compiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## Expanding the ESLint configuration
+Le frontend du projet Smart Greenhouse est développé avec React et Vite. Il fournit une interface web permettant de surveiller les conditions environnementales de la serre et de gérer certaines fonctionnalités du système.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+
+\## 2. Technologies utilisées
+
+
+
+\- React : création de l'interface utilisateur.
+
+\- Vite : environnement de développement et de compilation.
+
+\- Axios : communication avec l'API REST.
+
+\- Recharts : affichage des graphiques.
+
+\- CSS : mise en forme de l'interface.
+
+
+
+\## 3. Fonctionnalités
+
+
+
+\- Authentification des utilisateurs.
+
+\- Gestion des rôles ADMIN et USER.
+
+\- Affichage de la température et de l'humidité.
+
+\- Consultation de l'historique des mesures.
+
+\- Visualisation des graphiques.
+
+\- Affichage des alertes et du diagnostic global.
+
+\- Consultation des seuils configurés.
+
+\- Contrôle de la LED à distance pour ADMIN.
+
+\- Contrôle de la ventilation simulée pour ADMIN.
+
+\- Exportation de l'historique au format CSV.
+
+
+
+Les fonctionnalités disponibles dépendent du rôle de l'utilisateur connecté.
+
+
+
+\## 4. Installation
+
+
+
+Depuis le dossier frontend :
+
+
+
+```bash
+
+npm install
+
+```
+
+
+
+\## 5. Lancement en développement
+
+
+
+```bash
+
+npm run dev
+
+```
+
+
+
+L'application est accessible à l'adresse :
+
+
+
+`http://localhost:5173`
+
+
+
+\## 6. Compilation
+
+
+
+Pour générer la version de production :
+
+
+
+```bash
+
+npm run build
+
+```
+
+
+
+Les fichiers compilés sont générés dans le dossier `dist`.
+
+
+
+\## 7. Communication avec le backend
+
+
+
+Le frontend communique avec le backend Node.js/Express à travers l'API REST.
+
+
+
+Adresse locale du backend :
+
+
+
+`http://localhost:5000`
+
+
+
+Les requêtes protégées utilisent un jeton JWT pour vérifier l'authentification et les autorisations.
+
