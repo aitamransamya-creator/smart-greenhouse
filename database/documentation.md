@@ -90,18 +90,45 @@ Par exemple, un index composé de `deviceId` et `timestamp` est défini pour la 
 
 Les index uniques sur `email` et `deviceId` permettent également d'éviter les doublons.
 
-## 10. Conclusion
-
-MongoDB constitue la solution de stockage du projet Smart Greenhouse. Son organisation en collections séparées permet de gérer les utilisateurs, les appareils, les mesures, les seuils et les alertes.
-
-L'utilisation de Mongoose facilite la validation et la manipulation des données depuis le backend Node.js.
 ## 10. Agrégation et durée de conservation
 
 Le backend utilise les pipelines d'agrégation MongoDB pour calculer des statistiques sur les mesures enregistrées.
 
 - **`$match`** : filtre les mesures selon l'identifiant de l'appareil et la période demandée.
 - **`$group`** : calcule la moyenne, le minimum et le maximum de la température et de l'humidité, ainsi que le nombre de mesures.
+### Répartition des mesures avec `$bucket`
+
+L'opérateur MongoDB `$bucket` permet de répartir les mesures selon des intervalles de température.
+
+Dans le projet Smart Greenhouse, les plages configurées sont :
+
+| Plage de température | Description |
+|---|---|
+| [-50, 15[ °C | Température basse |
+| [15, 25[ °C | Température normale |
+| [25, 35[ °C | Température élevée |
+| [35, 100[ °C | Température très élevée |
+| Hors limites | Valeurs en dehors des bornes définies |
+
+Pour chaque plage, l'agrégation calcule :
+- Le nombre total de mesures (`$sum`).
+- L'humidité moyenne (`$avg`).
+
+Cette fonctionnalité est accessible avec la route :
+
+`GET /api/measurements/buckets/:deviceId`
+
+L'accès est réservé aux utilisateurs authentifiés ayant le rôle ADMIN ou USER.
+**Résultat du test :** lors du test effectué, l'agrégation a retourné 22 493 mesures réparties dans quatre plages de température. Ce résultat confirme le bon fonctionnement de `$bucket` sur les données enregistrées au moment du test.
+
+### Durée de conservation des mesures
 
 Un index TTL est défini sur le champ `timestamp` de la collection `measurements`, avec une durée de **7 776 000 secondes (90 jours)**. MongoDB supprime automatiquement les mesures expirées.
 
 Cette solution permet de consulter les statistiques et de limiter la taille de l'historique conservé.
+
+## 11. Conclusion
+
+MongoDB constitue la solution de stockage du projet Smart Greenhouse. Son organisation en collections séparées permet de gérer les utilisateurs, les appareils, les mesures, les seuils et les alertes.
+
+L'utilisation de Mongoose facilite la validation et la manipulation des données depuis le backend Node.js.

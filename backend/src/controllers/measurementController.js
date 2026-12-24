@@ -62,7 +62,8 @@ const getMeasurements = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
-// Statistiques des mesures avec MongoDB Aggregation
+
+// Statistiques avec $match et $group
 const getMeasurementStats = async (req, res) => {
     try {
         const { deviceId } = req.params;
@@ -126,8 +127,43 @@ const getMeasurementStats = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
+
+// Répartition des mesures par plages de température avec $bucket
+const getTemperatureBuckets = async (req, res) => {
+    try {
+        const { deviceId } = req.params;
+
+        const buckets = await Measurement.aggregate([
+            {
+                $match: {
+                    deviceId,
+                    temperature: { $type: 'number' }
+                }
+            },
+            {
+                $bucket: {
+                    groupBy: '$temperature',
+                    boundaries: [-50, 15, 25, 35, 100],
+                    default: 'Hors limites',
+                    output: {
+                        totalMeasurements: { $sum: 1 },
+                        averageHumidity: { $avg: '$humidity' }
+                    }
+                }
+            }
+        ]);
+
+        res.status(200).json(buckets);
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     createMeasurement,
     getMeasurements,
-    getMeasurementStats
+    getMeasurementStats,
+    getTemperatureBuckets
 };
