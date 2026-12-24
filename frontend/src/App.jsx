@@ -218,7 +218,7 @@ function App() {
 
   const temperature = latestMeasurement?.temperature
   const humidity = latestMeasurement?.humidity
-
+const measurementSource = latestMeasurement?.source
   // Seuils récupérés depuis MongoDB
   const temperatureMin = thresholds?.temperatureMin
   const temperatureMax = thresholds?.temperatureMax
@@ -428,7 +428,16 @@ function App() {
             </p>
             <span>Humidité actuelle</span>
           </div>
-
+<div className="card">
+  <h3>📡 Source des données</h3>
+  <p className="value">
+    {measurementSource === 'real'
+      ? 'Données réelles'
+      : measurementSource === 'simulated'
+        ? 'Données simulées'
+        : 'Source inconnue'}
+  </p>
+</div>
           {/* Carte LED : ADMIN uniquement */}
           {isAdmin && (
             <div className="card">
