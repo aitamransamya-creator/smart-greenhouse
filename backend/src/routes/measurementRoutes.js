@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 
@@ -9,13 +10,13 @@ const {
 
 const { protect, authorize } = require('../middleware/authMiddleware');
 
-// Ajouter une mesure
+// Ajouter une mesure : ADMIN uniquement
 router.post('/', protect, authorize('ADMIN'), createMeasurement);
 
-// Consulter les statistiques des mesures
-router.get('/stats/:deviceId', protect, authorize('ADMIN'), getMeasurementStats);
+// Consulter les statistiques : ADMIN et USER
+router.get('/stats/:deviceId', protect, authorize('ADMIN', 'USER'), getMeasurementStats);
 
-// Consulter les mesures d'un appareil
-router.get('/:deviceId', protect, authorize('ADMIN'), getMeasurements);
+// Consulter les mesures : ADMIN et USER
+router.get('/:deviceId', protect, authorize('ADMIN', 'USER'), getMeasurements);
 
 module.exports = router;

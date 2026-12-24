@@ -22,14 +22,14 @@ function Login({ onLogin }) {
 
             const { token, user } = response.data;
 
-            if (user.role !== 'ADMIN') {
-                setError('Accès réservé à l’administrateur.');
+            if (!['ADMIN', 'USER'].includes(user.role)) {
+                setError('Rôle utilisateur non autorisé.');
                 return;
             }
 
             localStorage.setItem('token', token);
-localStorage.setItem('user', JSON.stringify(user));
-onLogin(user);
+            localStorage.setItem('user', JSON.stringify(user));
+            onLogin(user);
 
         } catch (err) {
             setError(
@@ -45,7 +45,7 @@ onLogin(user);
         <div className="login-container">
             <form className="login-form" onSubmit={handleLogin}>
                 <h1>🌱 Smart Greenhouse</h1>
-                <h2>Connexion Administrateur</h2>
+                <h2>Connexion</h2>
 
                 <label>Email</label>
                 <input

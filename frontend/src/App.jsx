@@ -1,4 +1,5 @@
 
+
 import { useState, useEffect } from 'react'
 
 import {
@@ -38,6 +39,8 @@ function App() {
     }
   })
 
+  const isAdmin = user?.role === 'ADMIN'
+
   // Données du dashboard
   const [measurements, setMeasurements] = useState([])
   const [thresholds, setThresholds] = useState(null)
@@ -53,7 +56,7 @@ function App() {
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [period, setPeriod] = useState('all')
 
-  // Récupération automatique des données depuis le backend
+  // Récupération automatique des données
   useEffect(() => {
     if (!user) return
 
@@ -98,7 +101,7 @@ function App() {
         )
       }
 
-      // Seuils réels
+      // Seuils
       if (results[1].status === 'fulfilled') {
         const result = results[1].value.data
         setThresholds(result.threshold || result)
@@ -111,7 +114,7 @@ function App() {
         )
       }
 
-      // Alertes réelles
+      // Alertes
       if (results[2].status === 'fulfilled') {
         const result = results[2].value.data
         const records = Array.isArray(result)
@@ -150,6 +153,7 @@ function App() {
     setMeasurements([])
     setThresholds(null)
     setAlerts([])
+    setLoading(true)
   }
 
   // Actualisation manuelle
@@ -160,6 +164,8 @@ function App() {
 
   // Commande de ventilation simulée
   const handleVentilation = async () => {
+    if (!isAdmin) return
+
     const newState = !ventilationOn
 
     setVentilationLoading(true)
@@ -264,7 +270,8 @@ function App() {
   // Historique : 20 dernières mesures
   const history = [...filteredMeasurements].reverse().slice(0, 20)
 
-  // État général basé sur les alertes du backend
+  
+  // État général
   const greenhouseStatus =
     activeAlerts.some(alert => alert.severity === 'critical')
       ? 'critical'
@@ -272,8 +279,15 @@ function App() {
         ? 'warning'
         : 'normal'
 
-  // Commande LED
+  // Diagnostic des causes de dégradation
+  const greenhouseDiagnosis = activeAlerts
+    .map(alert => alert.cause || alert.message)
+    .filter((cause, index, list) => cause && list.indexOf(cause) === index)
+
+    // Commande LED
   const handleLed = async () => {
+    if (!isAdmin) return
+
     const newState = ledOn ? 'OFF' : 'ON'
 
     setLedLoading(true)
@@ -357,7 +371,9 @@ function App() {
           gap: '15px',
           flexWrap: 'wrap'
         }}>
-          <span className="status">● Dashboard actif</span>
+          <span className="status">
+            ● {isAdmin ? 'Administrateur' : 'Utilisateur'} connecté
+          </span>
 
           <button onClick={handleLogout}>
             Déconnexion
@@ -413,60 +429,64 @@ function App() {
             <span>Humidité actuelle</span>
           </div>
 
-          {/* Carte LED */}
-          <div className="card">
-            <h3>💡 Commande LED</h3>
-            <p className="value">{ledOn ? 'ON' : 'OFF'}</p>
+          {/* Carte LED : ADMIN uniquement */}
+          {isAdmin && (
+            <div className="card">
+              <h3>💡 Commande LED</h3>
+              <p className="value">{ledOn ? 'ON' : 'OFF'}</p>
 
-            <button onClick={handleLed} disabled={ledLoading}>
-              {ledLoading
-                ? 'Envoi...'
-                : ledOn
-                  ? 'Éteindre'
-                  : 'Allumer'}
-            </button>
+              <button onClick={handleLed} disabled={ledLoading}>
+                {ledLoading
+                  ? 'Envoi...'
+                  : ledOn
+                    ? 'Éteindre'
+                    : 'Allumer'}
+              </button>
 
-            {ledMessage && (
-              <p style={{ color: 'green' }}>{ledMessage}</p>
-            )}
+              {ledMessage && (
+                <p style={{ color: 'green' }}>{ledMessage}</p>
+              )}
 
-            {ledError && (
-              <p style={{ color: 'red' }}>{ledError}</p>
-            )}
-          </div>
+              {ledError && (
+                <p style={{ color: 'red' }}>{ledError}</p>
+              )}
+            </div>
+          )}
 
-          {/* Carte ventilation simulée */}
-          <div className="card">
-            <h3>🌀 Ventilation simulée</h3>
-            <p className="value">{ventilationOn ? 'ON' : 'OFF'}</p>
+          {/* Carte ventilation : ADMIN uniquement */}
+          {isAdmin && (
+            <div className="card">
+              <h3>🌬️ Ventilation simulée</h3>
+              <p className="value">{ventilationOn ? 'ON' : 'OFF'}</p>
 
-            <button
-              onClick={handleVentilation}
-              disabled={ventilationLoading}
-            >
-              {ventilationLoading
-                ? 'Modification...'
-                : ventilationOn
-                  ? 'Arrêter la ventilation'
-                  : 'Activer la ventilation'}
-            </button>
+              <button
+                onClick={handleVentilation}
+                disabled={ventilationLoading}
+              >
+                {ventilationLoading
+                  ? 'Modification...'
+                  : ventilationOn
+                    ? 'Arrêter la ventilation'
+                    : 'Activer la ventilation'}
+              </button>
 
-            {ventilationMessage && (
-              <p style={{ color: 'green' }}>{ventilationMessage}</p>
-            )}
+              {ventilationMessage && (
+                <p style={{ color: 'green' }}>{ventilationMessage}</p>
+              )}
 
-            {ventilationError && (
-              <p style={{ color: 'red' }}>{ventilationError}</p>
-            )}
+              {ventilationError && (
+                <p style={{ color: 'red' }}>{ventilationError}</p>
+              )}
 
-           <small style={{
-  display: 'block',
-  marginTop: '12px',
-  lineHeight: '1.5'
-}}>
-  Commande logicielle simulée, sans ventilateur physique.
-</small>
-          </div>
+              <small style={{
+                display: 'block',
+                marginTop: '12px',
+                lineHeight: '1.5'
+              }}>
+                Commande logicielle simulée, sans ventilateur physique.
+              </small>
+            </div>
+          )}
 
         </div>
 
@@ -600,6 +620,7 @@ function App() {
           )}
         </div>
 
+        
         {/* État général */}
         <div className="info">
           <h3>🌱 État général de la serre</h3>
@@ -624,16 +645,27 @@ function App() {
             </p>
           )}
 
+          {greenhouseDiagnosis.length > 0 && (
+            <div>
+              <strong>Causes détectées :</strong>
+              <ul>
+                {greenhouseDiagnosis.map((cause, index) => (
+                  <li key={index}>{cause}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <p>Données récupérées depuis le serveur Smart Greenhouse.</p>
 
           {latestMeasurement && (
             <p>
               Dernière mise à jour :{' '}
               {new Date(latestMeasurement.timestamp).toLocaleString('fr-FR', {
-  timeZone: 'Africa/Casablanca',
-  dateStyle: 'short',
-  timeStyle: 'medium'
-})}
+                timeZone: 'Africa/Casablanca',
+                dateStyle: 'short',
+                timeStyle: 'medium'
+              })}
             </p>
           )}
         </div>
